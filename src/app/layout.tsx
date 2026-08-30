@@ -67,8 +67,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <div className="flex items-center gap-4 text-xs">
               <a href="/how-it-works" className="hover:text-accent transition font-medium">How It Works</a>
               <a href="/" className="hover:text-gray-400">All Categories</a>
-              <a href="/c/setup" className="hover:text-gray-400">Setup</a>
-              <a href="/c/meal" className="hover:text-gray-400">Meal</a>
+              <a href="/admin" className="hover:text-gray-400">Admin</a>
             </div>
           </div>
         </footer>
