@@ -1,0 +1,13 @@
+node_modules
+.next
+.env
+.env*.local
+.env.production
+.env.development
+*.log
+.DS_Store
+*.tsbuildinfo
+*.db
+*.db-journal
+.vercel
+next-env.d.ts

@@ -1,0 +1,61 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model Post {
+  id          String   @id @default(cuid())
+  categorySlug String
+  imageUrl    String
+  caption     String
+  nickname    String?
+  twitterHandle String?
+  aiScore     Float    @default(0)
+  aiRoast     String   @default("")
+  hidden      Boolean  @default(false)
+  reportCount Int      @default(0)
+  clicks      Int      @default(0)
+  createdAt   DateTime @default(now())
+
+  ratings Rating[]
+  relates Relate[]
+  reports Report[]
+
+  @@index([categorySlug, hidden, createdAt])
+}
+
+model Rating {
+  id        String   @id @default(cuid())
+  postId    String
+  post      Post     @relation(fields: [postId], references: [id])
+  visitorId String
+  stars     Int
+  createdAt DateTime @default(now())
+
+  @@unique([postId, visitorId])
+}
+
+model Relate {
+  id        String   @id @default(cuid())
+  postId    String
+  post      Post     @relation(fields: [postId], references: [id])
+  visitorId String
+  createdAt DateTime @default(now())
+
+  @@unique([postId, visitorId])
+}
+
+model Report {
+  id        String   @id @default(cuid())
+  postId    String
+  post      Post     @relation(fields: [postId], references: [id])
+  visitorId String
+  reason    String   @default("")
+  createdAt DateTime @default(now())
+
+  @@unique([postId, visitorId])
+}
