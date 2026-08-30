@@ -61,14 +61,17 @@ export async function POST(req: Request) {
   void visitorId; // reserved for the per-visitor limiter described above
 
   let blobUrl: string;
+  const blobToken = process.env.BLOB_READ_WRITE_TOKEN || process.env.ratr_BLOB_READ_WRITE_TOKEN;
   try {
-    const blob = await put(`ratr/${categorySlug}/${Date.now()}-${file.name}`, file, {
+    const blob = await put(`ratr/${categorySlug}/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9.-]/g, "_")}`, file, {
       access: "public",
+      ...(blobToken ? { token: blobToken } : {}),
     });
     blobUrl = blob.url;
-  } catch (err) {
+  } catch (err: any) {
+    console.error("Blob upload error details:", err);
     return NextResponse.json(
-      { error: "Couldn't upload the photo. Check BLOB_READ_WRITE_TOKEN is set." },
+      { error: "Couldn't upload the photo. Check that BLOB_READ_WRITE_TOKEN is created in your Vercel Project Storage." },
       { status: 502 }
     );
   }
@@ -81,9 +84,10 @@ export async function POST(req: Request) {
       categoryName: category.name,
       aiPersona: category.aiPersona,
     });
-  } catch (err) {
+  } catch (err: any) {
+    console.error("AI critique error details:", err);
     return NextResponse.json(
-      { error: "Couldn't get an AI critique. Check OPENAI_API_KEY is set." },
+      { error: "Couldn't get an AI critique. Check OPENAI_API_KEY is set in your Vercel project." },
       { status: 502 }
     );
   }
