@@ -9,18 +9,22 @@ import ActivityPills, { ActivityItem } from "@/components/ActivityPills";
 
 export const dynamic = "force-dynamic";
 
+const CATEGORY_PAGE_SIZE = 12;
+
 export default async function CategoryFeedPage({
   params,
   searchParams,
 }: {
   params: { slug: string };
-  searchParams: { sort?: string };
+  searchParams: { sort?: string; page?: string };
 }) {
   const category = getCategory(params.slug);
   if (!category || !category.enabled) notFound();
 
   const sort = searchParams.sort === "new" ? "new" : "top";
   const visitorId = getVisitorId();
+  const currentPage = Math.max(1, parseInt(searchParams.page || "1", 10));
+  const skip = (currentPage - 1) * CATEGORY_PAGE_SIZE;
 
   const threeDaysAgo = new Date(Date.now() - 1000 * 60 * 60 * 24 * 3);
 
@@ -32,14 +36,17 @@ export default async function CategoryFeedPage({
         _count: { select: { relates: true } },
         relates: visitorId ? { where: { visitorId }, select: { id: true } } : false,
       },
-      orderBy: { createdAt: "desc" },
-      take: 60,
+      orderBy: sort === "new" ? { createdAt: "desc" } : { aiScore: "desc" },
+      skip,
+      take: CATEGORY_PAGE_SIZE,
     }),
     prisma.post.count({ where: { categorySlug: category.slug, hidden: false } }),
     prisma.post.count({
       where: { categorySlug: category.slug, hidden: false, createdAt: { gte: threeDaysAgo } },
     }),
   ]);
+
+  const totalPages = Math.ceil(liveCount / CATEGORY_PAGE_SIZE) || 1;
 
   const withScores = posts.map((p) => {
     const avg = p.ratings.length
@@ -164,8 +171,51 @@ export default async function CategoryFeedPage({
           </Link>
         </div>
       ) : (
-        <div className="mt-6">
+        <div className="mt-6 flex flex-col gap-6">
           <AnimatedPostGrid posts={sorted} />
+
+          {/* Category Pagination Controls */}
+          {totalPages > 1 && (
+            <div className="flex items-center justify-center gap-2 pt-2 pb-2">
+              <Link
+                href={`/c/${category.slug}?sort=${sort}&page=${Math.max(1, currentPage - 1)}`}
+                className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition ${
+                  currentPage > 1
+                    ? "bg-panel border-line text-gray-200 hover:text-white hover:border-accent active:scale-95"
+                    : "bg-panel/40 border-line/40 text-gray-600 pointer-events-none"
+                }`}
+              >
+                ← Prev
+              </Link>
+
+              <div className="flex items-center gap-1.5 px-1">
+                {Array.from({ length: totalPages }, (_, i) => i + 1).map((pageNum) => (
+                  <Link
+                    key={pageNum}
+                    href={`/c/${category.slug}?sort=${sort}&page=${pageNum}`}
+                    className={`w-8 h-8 rounded-xl text-xs font-bold flex items-center justify-center transition ${
+                      currentPage === pageNum
+                        ? "bg-accent text-white shadow-sm shadow-accent/25"
+                        : "bg-panel border border-line text-gray-400 hover:text-white hover:border-accent"
+                    }`}
+                  >
+                    {pageNum}
+                  </Link>
+                ))}
+              </div>
+
+              <Link
+                href={`/c/${category.slug}?sort=${sort}&page=${Math.min(totalPages, currentPage + 1)}`}
+                className={`px-3.5 py-2 rounded-xl text-xs font-semibold border transition ${
+                  currentPage < totalPages
+                    ? "bg-panel border-line text-gray-200 hover:text-white hover:border-accent active:scale-95"
+                    : "bg-panel/40 border-line/40 text-gray-600 pointer-events-none"
+                }`}
+              >
+                Next →
+              </Link>
+            </div>
+          )}
         </div>
       )}
     </div>

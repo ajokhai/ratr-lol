@@ -30,7 +30,7 @@ export default async function AdminPage() {
           _count: { select: { relates: true, ratings: true, reports: true } },
         },
         orderBy: { createdAt: "desc" },
-        take: 100,
+        take: 15,
       }),
       prisma.post.count(),
       prisma.post.count({ where: { reportCount: { gt: 0 } } }),

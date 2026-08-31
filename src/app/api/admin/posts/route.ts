@@ -49,8 +49,12 @@ export async function GET(req: NextRequest) {
   else if (sort === "ratings") orderBy = { ratings: { _count: "desc" } };
   else if (sort === "relates") orderBy = { relates: { _count: "desc" } };
 
+  const page = Math.max(1, parseInt(searchParams.get("page") || "1", 10));
+  const pageSize = Math.max(1, Math.min(100, parseInt(searchParams.get("pageSize") || "15", 10)));
+  const skip = (page - 1) * pageSize;
+
   try {
-    const [posts, totalCount, reportedCount, hiddenCount, totalRatings, totalRelates] =
+    const [posts, filteredCount, totalCount, reportedCount, hiddenCount, totalRatings, totalRelates] =
       await Promise.all([
         prisma.post.findMany({
           where,
@@ -60,8 +64,10 @@ export async function GET(req: NextRequest) {
             _count: { select: { relates: true, ratings: true, reports: true } },
           },
           orderBy,
-          take: 100,
+          skip,
+          take: pageSize,
         }),
+        prisma.post.count({ where }),
         prisma.post.count(),
         prisma.post.count({ where: { reportCount: { gt: 0 } } }),
         prisma.post.count({ where: { hidden: true } }),
@@ -98,8 +104,16 @@ export async function GET(req: NextRequest) {
       };
     });
 
+    const totalPages = Math.ceil(filteredCount / pageSize) || 1;
+
     return NextResponse.json({
       posts: formattedPosts,
+      pagination: {
+        page,
+        pageSize,
+        totalItems: filteredCount,
+        totalPages,
+      },
       stats: {
         totalPosts: totalCount,
         reportedPosts: reportedCount,

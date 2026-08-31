@@ -58,6 +58,12 @@ export default function AdminDashboard({
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [sortBy, setSortBy] = useState<string>("newest");
 
+  // Pagination states
+  const [currentPage, setCurrentPage] = useState<number>(1);
+  const [pageSize, setPageSize] = useState<number>(15);
+  const [totalItems, setTotalItems] = useState<number>(initialStats.totalPosts);
+  const [totalPages, setTotalPages] = useState<number>(Math.ceil(initialStats.totalPosts / 15) || 1);
+
   // Selected post for modal editing
   const [editingPost, setEditingPost] = useState<AdminPost | null>(null);
   const [editFormData, setEditFormData] = useState({
@@ -86,7 +92,7 @@ export default function AdminDashboard({
     setTimeout(() => setToast(null), 3500);
   };
 
-  const fetchPosts = async () => {
+  const fetchPosts = async (targetPage = currentPage, targetPageSize = pageSize) => {
     setLoading(true);
     try {
       const params = new URLSearchParams({
@@ -94,6 +100,8 @@ export default function AdminDashboard({
         category: categoryFilter,
         search: searchQuery,
         sort: sortBy,
+        page: targetPage.toString(),
+        pageSize: targetPageSize.toString(),
       });
 
       const res = await fetch(`/api/admin/posts?${params.toString()}`);
@@ -105,6 +113,10 @@ export default function AdminDashboard({
       if (data.posts) {
         setPosts(data.posts);
         setStats(data.stats);
+        if (data.pagination) {
+          setTotalItems(data.pagination.totalItems);
+          setTotalPages(data.pagination.totalPages);
+        }
       }
     } catch {
       showToast("Failed to refresh posts", "error");
@@ -113,13 +125,18 @@ export default function AdminDashboard({
     }
   };
 
-  // Debounced fetch on filter/search change
+  // Reset to page 1 on filter/search changes
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [statusFilter, categoryFilter, searchQuery, sortBy, pageSize]);
+
+  // Debounced fetch on filter/search/page change
   useEffect(() => {
     const handler = setTimeout(() => {
-      fetchPosts();
-    }, 250);
+      fetchPosts(currentPage, pageSize);
+    }, 200);
     return () => clearTimeout(handler);
-  }, [statusFilter, categoryFilter, searchQuery, sortBy]);
+  }, [statusFilter, categoryFilter, searchQuery, sortBy, currentPage, pageSize]);
 
   const handleLogout = async () => {
     try {
@@ -294,7 +311,7 @@ export default function AdminDashboard({
             <span>View Live Site</span>
           </Link>
           <button
-            onClick={fetchPosts}
+            onClick={() => fetchPosts()}
             disabled={loading}
             className="text-xs font-semibold text-gray-300 hover:text-white px-3 py-2 rounded-xl border border-line bg-panel hover:bg-line/60 transition flex items-center gap-1.5"
             title="Refresh data"
@@ -685,6 +702,79 @@ export default function AdminDashboard({
                 </div>
               );
             })}
+          </div>
+        )}
+
+        {/* Pagination Bar */}
+        {totalItems > 0 && (
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-panel border border-line rounded-2xl p-3.5 mt-2 text-xs">
+            <div className="flex items-center gap-3 text-gray-400">
+              <span>
+                Showing <strong className="text-white">{(currentPage - 1) * pageSize + 1}</strong> to{" "}
+                <strong className="text-white">{Math.min(currentPage * pageSize, totalItems)}</strong> of{" "}
+                <strong className="text-white">{totalItems}</strong> posts
+              </span>
+
+              <div className="hidden sm:flex items-center gap-1.5 ml-2 border-l border-line pl-3">
+                <span className="text-gray-500">Per page:</span>
+                <select
+                  value={pageSize}
+                  onChange={(e) => setPageSize(Number(e.target.value))}
+                  className="bg-ink border border-line rounded-lg px-2 py-0.5 text-xs text-white focus:outline-none focus:border-accent"
+                >
+                  <option value={10}>10</option>
+                  <option value={15}>15</option>
+                  <option value={25}>25</option>
+                  <option value={50}>50</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-1">
+              <button
+                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+                disabled={currentPage <= 1 || loading}
+                className="px-2.5 py-1 rounded-xl bg-ink border border-line text-gray-300 hover:text-white hover:border-accent disabled:opacity-30 disabled:hover:border-line transition"
+              >
+                ← Prev
+              </button>
+
+              <div className="flex items-center gap-1 px-1">
+                {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
+                  let pageNum = i + 1;
+                  if (totalPages > 5) {
+                    if (currentPage <= 3) {
+                      pageNum = i + 1;
+                    } else if (currentPage >= totalPages - 2) {
+                      pageNum = totalPages - 4 + i;
+                    } else {
+                      pageNum = currentPage - 2 + i;
+                    }
+                  }
+                  return (
+                    <button
+                      key={pageNum}
+                      onClick={() => setCurrentPage(pageNum)}
+                      className={`w-7 h-7 rounded-xl font-bold transition text-xs flex items-center justify-center ${
+                        currentPage === pageNum
+                          ? "bg-accent text-white shadow-sm shadow-accent/20"
+                          : "bg-ink border border-line text-gray-400 hover:text-white hover:border-accent"
+                      }`}
+                    >
+                      {pageNum}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <button
+                onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+                disabled={currentPage >= totalPages || loading}
+                className="px-2.5 py-1 rounded-xl bg-ink border border-line text-gray-300 hover:text-white hover:border-accent disabled:opacity-30 disabled:hover:border-line transition"
+              >
+                Next →
+              </button>
+            </div>
           </div>
         )}
       </div>
