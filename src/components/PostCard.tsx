@@ -229,12 +229,12 @@ export default function PostCard({ post }: { post: PostCardData }) {
         )}
 
         {/* Footer Actions */}
-        <div className="mt-auto pt-2.5 flex flex-col gap-2 border-t border-line/50">
-          {/* Row 1: Star Rating Capsule + Utility Actions */}
+        <div className="mt-auto pt-3 flex flex-col gap-2 border-t border-line/60">
+          {/* Row 1: Community Rating + Utility Actions */}
           <div className="flex items-center justify-between gap-2">
             {/* Apple-style Stacked Rating Capsule */}
-            <div className="flex items-center gap-2 rounded-xl bg-ink/90 border border-line/70 px-2.5 py-1 shadow-sm">
-              <div className="flex flex-col items-center pr-1.5 border-r border-line/60">
+            <div className="flex items-center gap-2 rounded-xl bg-ink/90 border border-line/80 px-2.5 py-1 shadow-sm">
+              <div className="flex flex-col items-center pr-2 border-r border-line/70">
                 <span className="text-xs sm:text-sm font-black text-gold tracking-tight leading-none">
                   {communityScore10 ?? "—"}
                 </span>
@@ -252,7 +252,7 @@ export default function PostCard({ post }: { post: PostCardData }) {
                       title={`Rate ${n * 2}/10 (${n} stars)`}
                       className={`text-xs leading-none transition-transform hover:scale-125 active:scale-95 disabled:hover:scale-100 ${
                         (myRating ?? Math.round(avgStars ?? 0)) >= n
-                          ? "text-gold drop-shadow-[0_0_4px_rgba(240,180,41,0.5)]"
+                          ? "text-gold drop-shadow-[0_0_5px_rgba(240,180,41,0.6)]"
                           : "text-gray-600 hover:text-gold/60"
                       }`}
                     >
@@ -266,12 +266,12 @@ export default function PostCard({ post }: { post: PostCardData }) {
               </div>
             </div>
 
-            {/* Save Card & Report Icons */}
-            <div className="flex items-center gap-1 shrink-0">
+            {/* Utility Actions (Save Card Image + Report) */}
+            <div className="flex items-center gap-1.5 shrink-0">
               <button
                 onClick={saveAsImage}
                 title="Save score card image"
-                className="p-1.5 rounded-lg border border-line/70 bg-ink/80 text-gray-400 hover:text-white hover:border-gray-500 transition text-xs"
+                className="p-1.5 rounded-xl border border-line/70 bg-ink/80 text-gray-400 hover:text-white hover:border-gray-500 active:scale-95 transition text-xs"
               >
                 <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
@@ -282,10 +282,10 @@ export default function PostCard({ post }: { post: PostCardData }) {
                 onClick={report}
                 disabled={reported}
                 title={reported ? "Reported" : "Report post"}
-                className={`p-1.5 rounded-lg border transition text-xs ${
+                className={`p-1.5 rounded-xl border transition text-xs active:scale-95 ${
                   reported
                     ? "border-red-500/40 bg-red-500/15 text-red-400"
-                    : "border-line/70 bg-ink/80 text-gray-500 hover:text-red-400 hover:border-red-500/30"
+                    : "border-line/70 bg-ink/80 text-gray-500 hover:text-red-400 hover:border-red-500/40"
                 }`}
               >
                 <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -296,13 +296,13 @@ export default function PostCard({ post }: { post: PostCardData }) {
           </div>
 
           {/* Row 2: Vibe Check Reactions Grid (Same & Meh) */}
-          <div className="grid grid-cols-2 gap-1.5">
+          <div className="grid grid-cols-2 gap-2">
             <button
               onClick={toggleRelate}
-              className={`flex items-center justify-center gap-1.5 rounded-xl border py-1 px-2 text-[11px] font-semibold transition active:scale-95 ${
+              className={`flex items-center justify-center gap-1.5 rounded-xl border py-1.5 px-2 text-[11px] font-semibold transition active:scale-95 ${
                 related
-                  ? "border-accent/60 bg-accent/15 text-accent shadow-sm shadow-accent/20"
-                  : "border-line/80 bg-ink/80 text-gray-400 hover:text-white hover:border-gray-500"
+                  ? "border-accent/70 bg-accent/20 text-accent shadow-sm shadow-accent/25"
+                  : "border-line/80 bg-ink/90 text-gray-400 hover:text-white hover:border-gray-500"
               }`}
               title="Signal you relate to this"
             >
@@ -313,10 +313,10 @@ export default function PostCard({ post }: { post: PostCardData }) {
 
             <button
               onClick={toggleMeh}
-              className={`flex items-center justify-center gap-1.5 rounded-xl border py-1 px-2 text-[11px] font-semibold transition active:scale-95 ${
+              className={`flex items-center justify-center gap-1.5 rounded-xl border py-1.5 px-2 text-[11px] font-semibold transition active:scale-95 ${
                 mehed
-                  ? "border-purple-500/60 bg-purple-500/15 text-purple-400 shadow-sm shadow-purple-500/20"
-                  : "border-line/80 bg-ink/80 text-gray-400 hover:text-white hover:border-gray-500"
+                  ? "border-purple-500/70 bg-purple-500/20 text-purple-300 shadow-sm shadow-purple-500/25"
+                  : "border-line/80 bg-ink/90 text-gray-400 hover:text-white hover:border-gray-500"
               }`}
               title="React with meh"
             >
