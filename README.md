@@ -31,8 +31,6 @@ cp .env.example .env
 Fill in `.env`:
 
 - `DATABASE_URL` — Postgres connection string. [neon.tech](https://neon.tech) has a free tier.
-- `BLOB_READ_WRITE_TOKEN` — In your Vercel project, add a Blob store (Storage tab), copy the
-  token it gives you. This is where uploaded photos live.
 - `OPENAI_API_KEY` — from [platform.openai.com](https://platform.openai.com). Uses `gpt-4o-mini`
   with vision, which is inexpensive per call.
 - `NEXT_PUBLIC_ADSENSE_CLIENT_ID` — leave blank until you're approved for AdSense; the site works
@@ -48,11 +46,8 @@ npm run dev
 ## 2. Deploying to Vercel
 
 1. Push to GitHub, import into Vercel.
-2. Add every variable from `.env` as a Vercel Environment Variable. Set `NEXT_PUBLIC_SITE_URL` to
-   your real domain.
-3. Add a Blob store under the project's Storage tab if you haven't already — it'll set
-   `BLOB_READ_WRITE_TOKEN` for you automatically in that case.
-4. Deploy. `prisma generate` runs automatically via `postinstall` and again in `build`.
+2. Add variables from `.env` as Vercel Environment Variables (`DATABASE_URL`, `OPENAI_API_KEY`, `NEXT_PUBLIC_SITE_URL`).
+3. Deploy. `prisma generate` runs automatically via `postinstall` and again in `build`.
 5. Run `DATABASE_URL="your-production-url" npx prisma db push` once against production before
    your first real visitor.
 

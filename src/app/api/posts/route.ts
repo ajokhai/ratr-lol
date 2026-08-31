@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import { put } from "@vercel/blob";
 import { prisma } from "@/lib/prisma";
 import { getCategory } from "@/lib/categories";
 import { critiqueImage } from "@/lib/ai";
@@ -57,29 +56,25 @@ export async function POST(req: Request) {
       { status: 429 }
     );
   }
-  void MAX_POSTS_PER_VISITOR_PER_HOUR;
-  void visitorId; // reserved for the per-visitor limiter described above
-
-  let blobUrl: string;
-  const blobToken = process.env.BLOB_READ_WRITE_TOKEN || process.env.ratr_BLOB_READ_WRITE_TOKEN;
+  let imageUrl: string;
   try {
-    const blob = await put(`ratr/${categorySlug}/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9.-]/g, "_")}`, file, {
-      access: "public",
-      ...(blobToken ? { token: blobToken } : {}),
-    });
-    blobUrl = blob.url;
+    const arrayBuffer = await file.arrayBuffer();
+    const buffer = Buffer.from(arrayBuffer);
+    const base64String = buffer.toString("base64");
+    const mimeType = file.type || "image/jpeg";
+    imageUrl = `data:${mimeType};base64,${base64String}`;
   } catch (err: any) {
-    console.error("Blob upload error details:", err);
+    console.error("Base64 image conversion error:", err);
     return NextResponse.json(
-      { error: "Couldn't upload the photo. Check that BLOB_READ_WRITE_TOKEN is created in your Vercel Project Storage." },
-      { status: 502 }
+      { error: "Couldn't process the photo. Please try another image." },
+      { status: 400 }
     );
   }
 
   let critique;
   try {
     critique = await critiqueImage({
-      imageUrl: blobUrl,
+      imageUrl,
       caption,
       categoryName: category.name,
       aiPersona: category.aiPersona,
@@ -102,7 +97,7 @@ export async function POST(req: Request) {
   const post = await prisma.post.create({
     data: {
       categorySlug,
-      imageUrl: blobUrl,
+      imageUrl,
       caption,
       nickname,
       twitterHandle,
