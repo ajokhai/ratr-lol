@@ -27,6 +27,7 @@ export interface AdminPost {
   createdAt: string;
   ratingCount: number;
   relateCount: number;
+  mehCount?: number;
   avgStars: number | null;
   reports: AdminReport[];
 }
@@ -603,7 +604,9 @@ export default function AdminDashboard({
                         <span>({post.ratingCount} {post.ratingCount === 1 ? "rating" : "ratings"})</span>
                       </span>
                       <span>•</span>
-                      <span>🤝 {post.relateCount} relates</span>
+                      <span>🤝 {post.relateCount} same</span>
+                      <span>•</span>
+                      <span>😒 {post.mehCount ?? 0} mehs</span>
                       <span>•</span>
                       <span>👁️ {post.clicks} clicks</span>
                       <span>•</span>

@@ -24,6 +24,7 @@ model Post {
 
   ratings Rating[]
   relates Relate[]
+  mehs    Meh[]
   reports Report[]
 
   @@index([categorySlug, hidden, createdAt])
@@ -41,6 +42,16 @@ model Rating {
 }
 
 model Relate {
+  id        String   @id @default(cuid())
+  postId    String
+  post      Post     @relation(fields: [postId], references: [id])
+  visitorId String
+  createdAt DateTime @default(now())
+
+  @@unique([postId, visitorId])
+}
+
+model Meh {
   id        String   @id @default(cuid())
   postId    String
   post      Post     @relation(fields: [postId], references: [id])

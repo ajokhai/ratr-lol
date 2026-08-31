@@ -17,6 +17,8 @@ export interface DetailPostData {
   ratingCount: number;
   relateCount: number;
   alreadyRelated: boolean;
+  mehCount?: number;
+  alreadyMehed?: boolean;
   myRating: number | null;
 }
 
@@ -26,6 +28,8 @@ export default function DetailPostView({ post }: { post: DetailPostData }) {
   const [myRating, setMyRating] = useState<number | null>(post.myRating);
   const [relateCount, setRelateCount] = useState(post.relateCount);
   const [related, setRelated] = useState(post.alreadyRelated);
+  const [mehCount, setMehCount] = useState(post.mehCount ?? 0);
+  const [mehed, setMehed] = useState(post.alreadyMehed ?? false);
   const [reported, setReported] = useState(false);
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -67,6 +71,19 @@ export default function DetailPostView({ post }: { post: DetailPostData }) {
     setRelateCount((c) => c + (next ? 1 : -1));
     try {
       await fetch(`/api/posts/${post.id}/relate`, { method: "POST" });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function toggleMeh() {
+    if (busy) return;
+    setBusy(true);
+    const next = !mehed;
+    setMehed(next);
+    setMehCount((c) => c + (next ? 1 : -1));
+    try {
+      await fetch(`/api/posts/${post.id}/meh`, { method: "POST" });
     } finally {
       setBusy(false);
     }
@@ -307,19 +324,35 @@ export default function DetailPostView({ post }: { post: DetailPostData }) {
                   </div>
                 </div>
 
-                {/* Relate Pill */}
-                <button
-                  onClick={toggleRelate}
-                  disabled={busy}
-                  className={`self-start sm:self-auto inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold transition active:scale-95 ${
-                    related
-                      ? "bg-accent text-white shadow-md shadow-accent/30"
-                      : "bg-ink border border-line text-gray-300 hover:border-gray-500 hover:text-white"
-                  }`}
-                >
-                  <span>🤝</span>
-                  <span>Same ({relateCount})</span>
-                </button>
+                <div className="flex items-center gap-2 self-start sm:self-auto flex-wrap">
+                  {/* Relate Pill */}
+                  <button
+                    onClick={toggleRelate}
+                    disabled={busy}
+                    className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition active:scale-95 ${
+                      related
+                        ? "bg-accent text-white shadow-md shadow-accent/30"
+                        : "bg-ink border border-line text-gray-300 hover:border-gray-500 hover:text-white"
+                    }`}
+                  >
+                    <span>🤝</span>
+                    <span>Same ({relateCount})</span>
+                  </button>
+
+                  {/* Meh Pill */}
+                  <button
+                    onClick={toggleMeh}
+                    disabled={busy}
+                    className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition active:scale-95 ${
+                      mehed
+                        ? "bg-purple-600 text-white shadow-md shadow-purple-600/30"
+                        : "bg-ink border border-line text-gray-300 hover:border-gray-500 hover:text-white"
+                    }`}
+                  >
+                    <span>😒</span>
+                    <span>Meh ({mehCount})</span>
+                  </button>
+                </div>
               </div>
             </div>
           </div>

@@ -59,11 +59,12 @@ export async function DELETE(
   const { id } = params;
 
   try {
-    // Delete in a transaction: reports, ratings, relates, then post
+    // Delete in a transaction: reports, ratings, relates, mehs, then post
     await prisma.$transaction([
       prisma.report.deleteMany({ where: { postId: id } }),
       prisma.rating.deleteMany({ where: { postId: id } }),
       prisma.relate.deleteMany({ where: { postId: id } }),
+      prisma.meh.deleteMany({ where: { postId: id } }),
       prisma.post.delete({ where: { id } }),
     ]);
 

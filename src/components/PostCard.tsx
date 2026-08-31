@@ -16,6 +16,8 @@ export type PostCardData = {
   ratingCount: number;
   relateCount: number;
   alreadyRelated: boolean;
+  mehCount?: number;
+  alreadyMehed?: boolean;
 };
 
 export default function PostCard({ post }: { post: PostCardData }) {
@@ -24,6 +26,8 @@ export default function PostCard({ post }: { post: PostCardData }) {
   const [myRating, setMyRating] = useState<number | null>(null);
   const [relateCount, setRelateCount] = useState(post.relateCount);
   const [related, setRelated] = useState(post.alreadyRelated);
+  const [mehCount, setMehCount] = useState(post.mehCount ?? 0);
+  const [mehed, setMehed] = useState(post.alreadyMehed ?? false);
   const [reported, setReported] = useState(false);
   const [busy, setBusy] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -56,6 +60,19 @@ export default function PostCard({ post }: { post: PostCardData }) {
     setRelateCount((c) => c + (next ? 1 : -1));
     try {
       await fetch(`/api/posts/${post.id}/relate`, { method: "POST" });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function toggleMeh() {
+    if (busy) return;
+    setBusy(true);
+    const next = !mehed;
+    setMehed(next);
+    setMehCount((c) => c + (next ? 1 : -1));
+    try {
+      await fetch(`/api/posts/${post.id}/meh`, { method: "POST" });
     } finally {
       setBusy(false);
     }
@@ -252,15 +269,31 @@ export default function PostCard({ post }: { post: PostCardData }) {
             {/* Same Button */}
             <button
               onClick={toggleRelate}
-              className={`flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-semibold transition active:scale-95 ${
+              className={`flex items-center gap-1 rounded-full border px-2 py-1 text-[11px] sm:text-xs font-semibold transition active:scale-95 ${
                 related
                   ? "border-accent/60 bg-accent/15 text-accent shadow-sm shadow-accent/20"
                   : "border-line bg-ink/60 text-gray-400 hover:text-white hover:border-gray-500"
               }`}
+              title="Signal you relate to this"
             >
               <span>{related ? "✓" : "🙌"}</span>
               <span>same</span>
               <span className="text-[10px] opacity-75">{relateCount}</span>
+            </button>
+
+            {/* Meh Button */}
+            <button
+              onClick={toggleMeh}
+              className={`flex items-center gap-1 rounded-full border px-2 py-1 text-[11px] sm:text-xs font-semibold transition active:scale-95 ${
+                mehed
+                  ? "border-purple-500/60 bg-purple-500/15 text-purple-400 shadow-sm shadow-purple-500/20"
+                  : "border-line bg-ink/60 text-gray-400 hover:text-white hover:border-gray-500"
+              }`}
+              title="React with meh"
+            >
+              <span>{mehed ? "✓" : "😒"}</span>
+              <span>meh</span>
+              <span className="text-[10px] opacity-75">{mehCount}</span>
             </button>
 
             {/* Save Card Image Button */}

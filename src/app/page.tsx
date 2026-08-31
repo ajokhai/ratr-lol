@@ -34,8 +34,9 @@ export default async function HomePage({
       where: { hidden: false },
       include: {
         ratings: { select: { stars: true } },
-        _count: { select: { relates: true } },
+        _count: { select: { relates: true, mehs: true } },
         relates: visitorId ? { where: { visitorId }, select: { id: true } } : false,
+        mehs: visitorId ? { where: { visitorId }, select: { id: true } } : false,
       },
       orderBy: sort === "new" ? { createdAt: "desc" } : { aiScore: "desc" },
       skip,
@@ -88,6 +89,8 @@ export default async function HomePage({
       ratingCount: p.ratings.length,
       relateCount: p._count.relates,
       alreadyRelated: Array.isArray(p.relates) && p.relates.length > 0,
+      mehCount: p._count.mehs,
+      alreadyMehed: Array.isArray(p.mehs) && p.mehs.length > 0,
     };
   });
 

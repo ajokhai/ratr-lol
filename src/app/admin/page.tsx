@@ -27,7 +27,7 @@ export default async function AdminPage() {
         include: {
           ratings: { select: { stars: true } },
           reports: { select: { id: true, reason: true, createdAt: true } },
-          _count: { select: { relates: true, ratings: true, reports: true } },
+          _count: { select: { relates: true, mehs: true, ratings: true, reports: true } },
         },
         orderBy: { createdAt: "desc" },
         take: 15,
@@ -59,6 +59,7 @@ export default async function AdminPage() {
       createdAt: p.createdAt.toISOString(),
       ratingCount: p._count.ratings,
       relateCount: p._count.relates,
+      mehCount: p._count.mehs,
       avgStars,
       reports: p.reports.map((r) => ({
         id: r.id,

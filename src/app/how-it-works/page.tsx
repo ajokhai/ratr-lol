@@ -58,11 +58,11 @@ export default function HowItWorksPage() {
             </div>
           </div>
           <p className="text-xs sm:text-sm text-gray-400 leading-relaxed">
-            Visitors vote with the Apple-style stacked rating capsule. All votes are unified on the same <span className="text-white font-bold">/10 scale</span> alongside a <span className="text-white font-bold">&ldquo;Same 🤝&rdquo;</span> counter for relatable setups and meals.
+            Visitors vote with the Apple-style stacked rating capsule. All votes are unified on the same <span className="text-white font-bold">/10 scale</span> alongside <span className="text-white font-bold">&ldquo;Same 🙌&rdquo;</span> and <span className="text-white font-bold">&ldquo;Meh 😒&rdquo;</span> counters for quick community vibe-checks.
           </p>
           <div className="mt-auto pt-3 border-t border-line/60 flex items-center justify-between text-xs text-gray-500">
             <span>⭐ 1-5 Star Voting</span>
-            <span>🤝 1-Click Relate</span>
+            <span>🙌 Same & 😒 Meh</span>
           </div>
         </div>
 

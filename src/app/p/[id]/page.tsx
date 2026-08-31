@@ -18,8 +18,9 @@ export default async function PostDetailPage({
     where: { id: params.id },
     include: {
       ratings: { select: { stars: true, visitorId: true } },
-      _count: { select: { relates: true, ratings: true } },
+      _count: { select: { relates: true, mehs: true, ratings: true } },
       relates: visitorId ? { where: { visitorId }, select: { id: true } } : false,
+      mehs: visitorId ? { where: { visitorId }, select: { id: true } } : false,
     },
   });
 
@@ -38,8 +39,9 @@ export default async function PostDetailPage({
     },
     include: {
       ratings: { select: { stars: true } },
-      _count: { select: { relates: true } },
+      _count: { select: { relates: true, mehs: true } },
       relates: visitorId ? { where: { visitorId }, select: { id: true } } : false,
+      mehs: visitorId ? { where: { visitorId }, select: { id: true } } : false,
     },
     orderBy: { aiScore: "desc" },
     take: 3,
@@ -67,6 +69,8 @@ export default async function PostDetailPage({
     ratingCount: post.ratings.length,
     relateCount: post._count.relates,
     alreadyRelated: Array.isArray(post.relates) && post.relates.length > 0,
+    mehCount: post._count.mehs,
+    alreadyMehed: Array.isArray(post.mehs) && post.mehs.length > 0,
     myRating,
   };
 
@@ -87,6 +91,8 @@ export default async function PostDetailPage({
       ratingCount: p.ratings.length,
       relateCount: p._count.relates,
       alreadyRelated: Array.isArray(p.relates) && p.relates.length > 0,
+      mehCount: p._count.mehs,
+      alreadyMehed: Array.isArray(p.mehs) && p.mehs.length > 0,
     };
   });
 
